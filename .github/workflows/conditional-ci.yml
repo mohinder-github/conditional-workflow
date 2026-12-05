@@ -1,0 +1,32 @@
+name: Conditional CI Pipeline
+
+on: push
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build application
+        run: |
+          echo "===== BUILD JOB START ====="
+          echo "Building on branch: ${{ github.ref_name }}"
+          echo "Commit: ${{ github.sha }}"
+          echo "===== BUILD SUCCESS ====="
+
+  test:
+    runs-on: ubuntu-latest
+    needs: build
+    if: startsWith(github.ref, 'refs/heads/feature/') && success()
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run tests
+        run: |
+          echo "===== TEST JOB START ====="
+          echo "Running tests only because branch starts with feature/"
+          echo "Previous build job succeeded"
+          echo "===== TEST SUCCESS ====="
